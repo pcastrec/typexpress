@@ -1,0 +1,16 @@
+POST http://localhost:3000/register
+Content-Type: application/json
+
+{
+    "email": "p.castrec@aol.com",
+    "password": ":ok_hand:"
+}
+###
+POST http://localhost:3000/login
+Content-Type: application/json
+
+{
+    "email": "p.castrec@aol.com",
+    "password": ":ok_hand:"
+}
+###

@@ -1,0 +1,5 @@
+GET http://localhost:3000/users/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk2MzgzMzY1LCJleHAiOjE3OTY2NDI1NjV9.vCskAjetOwHpGTUvjHaNQAvwa3SSNT4Ma32Av0kQC_Y
+###
+GET http://localhost:3000/users
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk2MzgzMzY1LCJleHAiOjE3OTY2NDI1NjV9.vCskAjetOwHpGTUvjHaNQAvwa3SSNT4Ma32Av0kQC_Y

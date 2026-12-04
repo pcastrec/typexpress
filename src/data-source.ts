@@ -1,6 +1,10 @@
 import "reflect-metadata"
 import { DataSource } from "typeorm"
-import { User } from "./entities/User.js"
+import { Profile } from "./entities/Profile.js"
+import { Account } from "./entities/Account.js"
+import { Picture } from "./entities/Picture.js"
+import { Preference } from "./entities/Preference.js"
+import { Relation } from "./entities/Relation.js"
 
 export const AppDataSource = new DataSource({
     type: "postgres",
@@ -11,7 +15,7 @@ export const AppDataSource = new DataSource({
     database: process.env.PG_DATABASE!,
     synchronize: true,
     logging: false,
-    entities: [User],
+    entities: [Account, Profile, Picture, Preference, Relation],
     migrations: [],
     subscribers: [],
 })
