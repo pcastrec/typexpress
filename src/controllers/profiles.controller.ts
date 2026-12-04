@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { AppDataSource } from "../data-source.js";
 import { Profile } from "../entities/Profile.js";
 import { Account } from "../entities/Account.js";
-import { IsNull, Not } from "typeorm";
+import { In, IsNull, Not } from "typeorm";
 import { Relation, STATUS } from "../entities/Relation.js";
 
 export class ProfileController {
@@ -21,13 +21,22 @@ export class ProfileController {
     }
 
     getAll = async (req: Request, res: Response) => {
-        res.status(200).json(await this.profiles.find({
+        const me = await this.profiles.findOne({
+            where: { account: { id: req.user!.id } }
+        })
+        if (!me) return res.sendStatus(404)
+        const relations = await this.relations.find({
+            where: { tx: me.id! }
+        })
+        const excluded = relations.map(r => r.rx)
+        const users = await this.profiles.find({
             relations: { pictures: true },
-            where: [
-                { account: { id: Not(req.user!.id) } },
-                { account: { id: IsNull() } }
-            ]
-        }))
+            where: {
+                id: Not(In(excluded)),
+                account: { id: Not(req.user!.id) },
+            }
+        })
+        res.status(200).json(users)
     }
 
     create = async (req: Request, res: Response) => {
@@ -50,7 +59,7 @@ export class ProfileController {
     like = async (req: Request, res: Response) => {
         const { id } = req.params
         const { status } = req.body
-        if (!status || (status !="Like" && status !="Dislike")) return res.sendStatus(400)
+        if (!status || (status != "Like" && status != "Dislike")) return res.sendStatus(400)
         const match = await this.relations.findOne({
             where: { rx: req.user!.id, tx: Number(id) }
         })
