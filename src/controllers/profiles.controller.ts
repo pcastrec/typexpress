@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { AppDataSource } from "../data-source.js";
 import { Profile } from "../entities/Profile.js";
 import { Account } from "../entities/Account.js";
-import { In, IsNull, Not } from "typeorm";
+import { In, Not } from "typeorm";
 import { Relation, STATUS } from "../entities/Relation.js";
 
 export class ProfileController {
@@ -20,7 +20,7 @@ export class ProfileController {
         )
     }
 
-    getAll = async (req: Request, res: Response) => {
+    getNew = async (req: Request, res: Response) => {
         const me = await this.profiles.findOne({
             where: { account: { id: req.user!.id } }
         })
@@ -37,6 +37,18 @@ export class ProfileController {
             }
         })
         res.status(200).json(users)
+    }
+
+    getMatch = async (req: Request, res: Response) => {
+        const me = await this.profiles.findOne({
+            where: { account: { id: req.user!.id } }
+        })
+        if (!me) return res.sendStatus(404)
+        const relations = await this.relations.find({
+            where: { tx: me.id!, status: STATUS.MATCH },
+            relations: { receiver: { pictures: true } }
+        })
+        res.status(200).json(relations.map(r => r.receiver))
     }
 
     create = async (req: Request, res: Response) => {

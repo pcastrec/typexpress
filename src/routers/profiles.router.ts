@@ -6,10 +6,11 @@ export const profileRoutes = Router()
 const profileCtrl = new ProfileController()
 const preferenceCtrl = new PrefController()
 
-profileRoutes.get('', profileCtrl.getAll)
+profileRoutes.post('', profileCtrl.create)
+profileRoutes.get('', profileCtrl.getNew)
 profileRoutes.post('/:id', profileCtrl.like)
 profileRoutes.get('/me', profileCtrl.get)
-profileRoutes.post('', profileCtrl.create)
+profileRoutes.get('/match', profileCtrl.getMatch)
 
 profileRoutes.post('/preference', preferenceCtrl.create)
 profileRoutes.patch('/preference', preferenceCtrl.update)

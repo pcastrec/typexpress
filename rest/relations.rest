@@ -1,5 +1,9 @@
-POST http://localhost:3000/users/2
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk2MzgzMzY1LCJleHAiOjE3OTY2NDI1NjV9.vCskAjetOwHpGTUvjHaNQAvwa3SSNT4Ma32Av0kQC_Y
+
+GET http://localhost:3000/users/match
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzk2Mzk5NDY2LCJleHAiOjE3OTY2NTg2NjZ9.cc1BqZ5g5tdB8zQExBqKBgyYtK39gBtP0ZZ4Ku4nIzk
+###
+POST http://localhost:3000/users/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzk2Mzk5NDY2LCJleHAiOjE3OTY2NTg2NjZ9.cc1BqZ5g5tdB8zQExBqKBgyYtK39gBtP0ZZ4Ku4nIzk
 Content-Type: application/json
 
 {
@@ -13,3 +17,4 @@ Content-Type: application/json
 {
     "status": "Dislike"
 }
+###
