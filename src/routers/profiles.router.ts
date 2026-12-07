@@ -8,9 +8,11 @@ const preferenceCtrl = new PrefController()
 
 profileRoutes.post('', profileCtrl.create)
 profileRoutes.get('', profileCtrl.getNew)
-profileRoutes.post('/:id', profileCtrl.like)
 profileRoutes.get('/me', profileCtrl.get)
 profileRoutes.get('/match', profileCtrl.getMatch)
+
+profileRoutes.post('/:id/relations', profileCtrl.swipe)
+profileRoutes.delete('/:id/relations', profileCtrl.unmatch)
 
 profileRoutes.post('/preference', preferenceCtrl.create)
 profileRoutes.patch('/preference', preferenceCtrl.update)

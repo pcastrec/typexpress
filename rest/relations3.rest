@@ -1,0 +1,20 @@
+
+GET http://localhost:3000/users/match
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzk2NjMyMjgwLCJleHAiOjE3OTY4OTE0ODB9.pobTi69RRO_qjiScuz6pJnF7nqJdQTLCPNXkGg2HFmY
+###
+POST http://localhost:3000/users/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzk2NjMzNjE5LCJleHAiOjE3OTY4OTI4MTl9.XWbmOL7lucMAo3VwwiHh0H8t-Ogzg2pdG3KIHK62D0g
+Content-Type: application/json
+
+{
+    "status": "Like"
+}
+###
+POST http://localhost:3000/users/2
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzk2NjMzNjE5LCJleHAiOjE3OTY4OTI4MTl9.XWbmOL7lucMAo3VwwiHh0H8t-Ogzg2pdG3KIHK62D0g
+Content-Type: application/json
+
+{
+    "status": "Dislike"
+}
+###

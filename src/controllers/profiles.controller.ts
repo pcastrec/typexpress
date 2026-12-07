@@ -4,6 +4,7 @@ import { Profile } from "../entities/Profile.js";
 import { Account } from "../entities/Account.js";
 import { In, Not } from "typeorm";
 import { Relation, STATUS } from "../entities/Relation.js";
+import { match } from "assert";
 
 export class ProfileController {
 
@@ -68,18 +69,51 @@ export class ProfileController {
         res.status(201).json(result)
     }
 
-    like = async (req: Request, res: Response) => {
-        const { id } = req.params
+    swipe = async (req: Request, res: Response) => {
+        const other = Number(req.params.id)
+        const { id: me } = req.user!
         const { status } = req.body
-        if (!status || (status != "Like" && status != "Dislike")) return res.sendStatus(400)
-        const match = await this.relations.findOne({
-            where: { rx: req.user!.id, tx: Number(id) }
-        })
+        if (!status || (status != STATUS.LIKE && status != STATUS.DISLIKE)) return res.sendStatus(400)
+        if (!Number.isInteger(other)) return res.sendStatus(400)
+        // CODE POUR GERER LE CHANGEMENT DE STATUS DANS LE RELATION
+        const mine = await this.relations.findOne({ where: { rx: me, tx: other } })
+        const their = await this.relations.findOne({ where: { rx: other, tx: me } })
+
+        if (mine?.status === STATUS.MATCH || mine?.status === STATUS.UNMATCH) return res.status(200).json(mine)
+
         const relation = Object.assign(new Relation(), {
-            tx: req.user!.id,
-            rx: Number(id),
-            status: match ? STATUS.MATCH : status
+            tx: me,
+            rx: other,
+            status: status
         })
+
+        if (status === STATUS.LIKE && their?.status === STATUS.LIKE) {
+            relation.status = STATUS.MATCH
+            their.status = STATUS.MATCH
+            await this.relations.save(their)
+        }
+
         res.status(200).json(await this.relations.save(relation))
+    }
+
+    unmatch = async (req: Request, res: Response) => {
+        const me = req.user?.id
+        const other = Number(req.params.id)
+
+        if (!Number.isInteger(other)) return res.sendStatus(400)
+
+        const matches = await this.relations.find({
+            where: [
+                { tx: me!, rx: other, status: STATUS.MATCH },
+                { tx: other, rx: me!, status: STATUS.MATCH }
+            ]
+        })
+        if (matches.length === 0) return res.sendStatus(404)
+        
+        const result = matches.map(r => {
+            r.status = STATUS.UNMATCH
+            return r
+        })
+        await this.relations.save(result)
     }
 }

@@ -5,3 +5,11 @@ Steps to run this project:
 1. Run `npm i` command
 2. Setup database settings inside `data-source.ts` file
 3. Run `npm start` command
+
+## Issues
+
+- Possibilité de relation avec soi-meme:
+    * Dans [`Relation.ts`](src/entities/Relation.ts) ajouter `@Check('"tx" <> "rx"')`.
+
+- Match a partir d'un "Dislike"
+    * 

@@ -5,7 +5,7 @@ Content-Type: application/json
     "email": "p.castrec@aol.com",
     "password": ":ok_hand:"
 }
-###
+### USER 1
 POST http://localhost:3000/login
 Content-Type: application/json
 
@@ -13,11 +13,19 @@ Content-Type: application/json
     "email": "p.castrec@aol.com",
     "password": ":ok_hand:"
 }
-###
+### USER 3
 POST http://localhost:3000/login
 Content-Type: application/json
 
 {
     "email": "belle@aol.com",
+    "password": ":ok_hand:"
+}
+### USER 2
+POST http://localhost:3000/login
+Content-Type: application/json
+
+{
+    "email": "bulle@aol.com",
     "password": ":ok_hand:"
 }
