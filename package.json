@@ -6,9 +6,13 @@
    "devDependencies": {
       "@types/express": "^5.0.6",
       "@types/jsonwebtoken": "^9.0.10",
-      "@types/node": "^20.19.43",
+      "@types/node": "^26.6.11",
+      "@types/supertest": "^7.2.1",
+      "@vitest/coverage-v8": "^5.1.2",
+      "supertest": "^7.3.2",
       "tsx": "^4.23.15",
-      "typescript": "^5.9.3"
+      "typescript": "^5.9.3",
+      "vitest": "^5.1.2"
    },
    "dependencies": {
       "class-validator": "^0.15.1",
@@ -21,6 +25,9 @@
    },
    "scripts": {
       "start": "tsx watch src/index.ts",
-      "typeorm": "typeorm-ts-node-commonjs"
+      
+      "test": "vitest run",
+      "test:watch": "vitest",
+      "test:coverage": "vitest run --coverage"
    }
 }

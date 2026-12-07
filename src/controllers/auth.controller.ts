@@ -12,11 +12,16 @@ export class AuthController {
     signup = async (req: Request, res: Response) => {
         const { email, password } = req.body
         if (!email || !password) return res.sendStatus(400)
+        if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)) return res.sendStatus(400)
+        const exists = await this.repository.findOne({ where: { email } })
+        if (exists) return res.sendStatus(409)
         // On hash le password ici
         const account = Object.assign(new Account(), { email, password })
         const errors = await validate(account)
+        console.log(errors)
         if (errors.length > 0) return res.status(400).json(errors)
-        res.status(201).json(await this.repository.save(account))
+        const result = await this.repository.save(account)
+        res.status(201).json(result)
     }
 
     signin = async (req: Request, res: Response) => {
