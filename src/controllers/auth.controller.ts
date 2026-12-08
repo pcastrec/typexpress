@@ -27,6 +27,7 @@ export class AuthController {
     signin = async (req: Request, res: Response) => {
         const { email, password } = req.body
         if (!email || !password) return res.sendStatus(400)
+        if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)) return res.sendStatus(400)
         const account = await this.repository.findOne({ where: { email } })
         if (!account) return res.sendStatus(404)
         // VERIFY hash(password) = account.password

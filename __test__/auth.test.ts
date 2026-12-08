@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthController } from "../src/controllers/auth.controller.js";
+import type { TokenPayload } from "../src/middlewares/authenticate.js";
+import jwt from 'jsonwebtoken'
 
 const repositoryMock = {
     save: vi.fn(),
@@ -111,6 +113,22 @@ describe('authenticate controller', () => {
             expect(repositoryMock.findOne).toHaveBeenCalledOnce()
             expect(res.sendStatus).toHaveBeenCalledWith(404)
         })
-        
+        it('Doit accepter un utilisateur valide', async () => {
+            req.body = {
+                email: 'p.castrec@aol.com',
+                password: 'password'
+            }
+            process.env.JWT_SECRET = 'dev-essai-a-changer-en-prod'
+            repositoryMock.findOne.mockResolvedValue({
+                id: 1,
+                email: 'p.castrec@aol.com',
+                password: 'password'
+            })
+            await controller.signin(req, res)
+            const token = res.json.mock.calls[0][0]
+            const decoded = jwt.verify(token, process.env.JWT_SECRET) as TokenPayload
+            expect(decoded.id).toBe(1)
+            expect(res.status).toHaveBeenCalledWith(200)
+        })
     })
 })

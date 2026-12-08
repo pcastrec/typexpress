@@ -20,7 +20,7 @@ export function authMiddleware(
 ): void {
     const header = req.headers.authorization
     if (!header || !header.startsWith('Bearer ')) {
-        res.status(401).json({ error: 'Token manquant ou invalide' })
+        res.status(401).json({ error: 'Token manquant' })
         return
     }
     const token = header.slice("Bearer ".length).trim()
@@ -28,6 +28,6 @@ export function authMiddleware(
         req.user = jwt.verify(token, process.env.JWT_SECRET!) as TokenPayload
         next()
     } catch (error) {
-        res.status(401).json({ error: "Token invalide ou expiré" })
+        res.sendStatus(498) // Invalid Token
     }
 }
