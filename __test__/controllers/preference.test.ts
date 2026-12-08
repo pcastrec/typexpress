@@ -1,4 +1,4 @@
-import { beforeEach, describe, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PrefController } from "../../src/controllers/preference.controller.js";
 
 const { preferenceMock, profileMock } = vi.hoisted(() => ({
@@ -8,6 +8,16 @@ const { preferenceMock, profileMock } = vi.hoisted(() => ({
     profileMock: {
         findOne: vi.fn(),
         save: vi.fn()
+    }
+}))
+
+vi.mock('../../src/data-source.ts', () => ({
+    AppDataSource: {
+        getRepository: vi.fn((entity: { name: string }) => {
+            if (entity.name === 'Preference') return preferenceMock
+            if (entity.name === 'Profile') return profileMock
+            throw new Error('Wrong repository: ' + entity.name)
+        })
     }
 }))
 
@@ -29,5 +39,97 @@ describe('Preference Controller', () => {
         }
     })
 
+    describe('create', () => {
+        it('Doit refuser un champ manquant', async () => {
+            await controller.create(req, res)
+            expect(res.sendStatus).toHaveBeenCalledWith(400)
+            expect(profileMock.findOne).not.toHaveBeenCalled()
+        })
+        it('Doit refuser des preferences deja existante', async () => {
+            req.body = {
+                minAge: 20, maxAge: 40, distance: 60
+            }
+            profileMock.findOne.mockResolvedValue({
+                id: 1,
+                preference: { id: 10 }
+            })
 
+            await controller.create(req, res)
+
+            expect(res.sendStatus).toHaveBeenCalledWith(400)
+            expect(preferenceMock.save).not.toHaveBeenCalled()
+        })
+        it('Doit refuser un profile non existant', async () => {
+            req.body = {
+                minAge: 20, maxAge: 40, distance: 60
+            }
+            profileMock.findOne.mockResolvedValue(null)
+
+            await controller.create(req, res)
+
+            expect(res.sendStatus).toHaveBeenCalledWith(404)
+            expect(preferenceMock.save).not.toHaveBeenCalled()
+        })
+        it('Doit accepter de nouvelle preference', async () => {
+            req.body = {
+                minAge: 20, maxAge: 40, distance: 60
+            }
+            profileMock.findOne.mockResolvedValue({
+                id: 1,
+                preference: null
+            })
+            preferenceMock.save.mockImplementation(async preference => {
+                return Object.assign(preference, { id: 1 })
+            })
+
+            await controller.create(req, res)
+
+            expect(preferenceMock.save).toHaveBeenCalledOnce()
+            expect(profileMock.save).toHaveBeenCalledWith({
+                id: 1,
+                preference: { id: 1, ...req.body }
+            })
+            expect(res.status).toHaveBeenCalledWith(201)
+        })
+    })
+
+    describe('update', () => {
+        it('Doit refuser un champ manquant', async () => {
+            await controller.update(req, res)
+            expect(res.sendStatus).toHaveBeenCalledWith(400)
+            expect(profileMock.findOne).not.toHaveBeenCalled()
+        })
+        it('Doit refuser un profile non existant', async () => {
+            req.body = {
+                minAge: 20, maxAge: 40, distance: 60
+            }
+            profileMock.findOne.mockResolvedValue(null)
+
+            await controller.update(req, res)
+
+            expect(res.sendStatus).toHaveBeenCalledWith(404)
+            expect(preferenceMock.save).not.toHaveBeenCalled()
+        })
+        it('Doit accepter la mise a jours', async () => {
+            req.body = {
+                minAge: 20, maxAge: 40, distance: 60
+            }
+            profileMock.findOne.mockResolvedValue({
+                id: 1,
+                preference: {
+                    id: 10,
+                    minAge: 18,
+                    maxAge: 25,
+                    distance: 30
+                }
+            })
+            preferenceMock.save.mockImplementation(async preference => preference)
+            await controller.update(req, res)
+
+            expect(res.status).toHaveBeenCalledWith(200)
+            expect(preferenceMock.save).toHaveBeenCalledWith({
+                id: 10, ...req.body
+            })
+        })
+    })
 })

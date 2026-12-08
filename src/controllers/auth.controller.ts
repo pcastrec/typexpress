@@ -18,7 +18,6 @@ export class AuthController {
         // On hash le password ici
         const account = Object.assign(new Account(), { email, password })
         const errors = await validate(account)
-        console.log(errors)
         if (errors.length > 0) return res.status(400).json(errors)
         const result = await this.repository.save(account)
         res.status(201).json(result)

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AuthController } from "../src/controllers/auth.controller.js";
-import type { TokenPayload } from "../src/middlewares/authenticate.js";
+import { AuthController } from "../../src/controllers/auth.controller.js";
+import type { TokenPayload } from "../../src/middlewares/authenticate.js";
 import jwt from 'jsonwebtoken'
 
 const repositoryMock = {
@@ -8,7 +8,7 @@ const repositoryMock = {
     findOne: vi.fn()
 }
 
-vi.mock('../src/data-source.ts', () => ({
+vi.mock('../../src/data-source.ts', () => ({
     AppDataSource: {
         getRepository: () => repositoryMock
     }
@@ -55,14 +55,15 @@ describe('authenticate controller', () => {
                 password: ':ok_hand:'
             }
 
-            repositoryMock.save.mockImplementation(async (account) => ({
-                ...account,
-                id: 1
-            }))
+            repositoryMock.save.mockImplementation(async (account) => {
+                return Object.assign(account, { id: 1 })
+            })
 
             await controller.signup(req, res)
 
-            expect(repositoryMock.save).toHaveBeenCalledOnce()
+            expect(repositoryMock.save).toHaveBeenCalledWith({
+                id: 1, ...req.body
+            })
             expect(res.status).toHaveBeenCalledWith(201)
         })
 

@@ -38,8 +38,9 @@ export class PrefController {
             relations: { preference: true }
         })
         if (!user) return res.sendStatus(404)
+        if (!user.preference) return res.sendStatus(404)
 
-        const preference = Object.assign(user.preference!, {
+        const preference = Object.assign(user.preference, {
             minAge, maxAge, distance
         })
         res.status(200).json(await this.preferences.save(preference))
