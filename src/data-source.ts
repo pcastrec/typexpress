@@ -1,3 +1,4 @@
+import 'dotenv/config'
 import "reflect-metadata"
 import { DataSource } from "typeorm"
 import { Profile } from "./entities/Profile.js"
@@ -13,9 +14,12 @@ export const AppDataSource = new DataSource({
     username: process.env.PG_USER!,
     password: process.env.PG_PASSWORD!,
     database: process.env.PG_DATABASE!,
-    synchronize: true,
+    // TypeORM modifierait automatiquement le schéma de la base au démarrage,
+    // au risque d'écraser ou supprimer des données.
+    synchronize: false,
     logging: false,
     entities: [Account, Profile, Picture, Preference, Relation],
-    migrations: [],
+    migrations: ['src/migrations/'],
+    migrationsRun: true, // false pour géré finement en production
     subscribers: [],
 })

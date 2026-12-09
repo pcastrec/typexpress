@@ -25,6 +25,7 @@
    },
    "scripts": {
       "start": "tsx watch src/index.ts",
+      "typeorm": "tsx ./node_modules/typeorm/cli.js",
       
       "test": "vitest run",
       "test:watch": "vitest",
