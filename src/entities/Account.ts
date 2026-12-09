@@ -10,10 +10,10 @@ export class Account {
 
     @Column('text', { unique: true })
     @IsEmail()
-    email?: string
+    email!: string
 
     @Column('text', { select: false })
-    password?: string
+    password!: string
 
     @OneToOne(() => Profile, p => p.account, { onDelete: 'CASCADE' })
     @JoinColumn()

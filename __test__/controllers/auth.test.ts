@@ -3,6 +3,7 @@ import { AuthController } from "../../src/controllers/authenticate.controller.js
 import type { TokenPayload } from "../../src/middlewares/authenticate.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import jwt from 'jsonwebtoken'
+import bcrypt from 'bcrypt'
 
 const repositoryMock = {
     save: vi.fn(),
@@ -59,9 +60,9 @@ describe('authenticate controller', () => {
 
             await controller.signup(req, res)
 
-            expect(repositoryMock.save).toHaveBeenCalledWith({
-                id: 1, ...req.body
-            })
+            expect(repositoryMock.save).toHaveBeenCalledOnce()
+            const password = repositoryMock.save.mock.calls[0]![0].password
+            expect(await bcrypt.compare(req.body.password, password)).toBe(true)
             expect(res.status).toHaveBeenCalledWith(201)
         })
 
@@ -114,7 +115,7 @@ describe('authenticate controller', () => {
             repositoryMock.findOne.mockResolvedValue({
                 id: 1,
                 email: 'p.castrec@aol.com',
-                password: 'password'
+                password: await bcrypt.hash('password', 10)
             })
             await controller.signin(req, res)
             const token = res.json.mock.calls[0][0]

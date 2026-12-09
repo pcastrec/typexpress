@@ -1,10 +1,10 @@
 import { Router } from "express";
 import { ProfileController } from "../controllers/profiles.controller.js";
-import { PrefController } from "../controllers/preference.controller.js";
+import { PreferenceController } from "../controllers/preference.controller.js";
 
 export const profileRoutes = Router()
 const profileCtrl = new ProfileController()
-const preferenceCtrl = new PrefController()
+const preferenceCtrl = new PreferenceController()
 
 profileRoutes.post('', profileCtrl.create)
 profileRoutes.get('', profileCtrl.getNew)
