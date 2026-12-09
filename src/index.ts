@@ -5,6 +5,7 @@ import { AppDataSource } from "./data-source.js"
 import { profileRoutes } from './routers/profiles.router.js'
 import { signRoutes } from './routers/sign.router.js'
 import { authMiddleware } from './middlewares/authenticate.js'
+import { errMiddleware } from './middlewares/errors.js'
 
 AppDataSource.initialize().then(async () => {
 
@@ -13,6 +14,7 @@ AppDataSource.initialize().then(async () => {
 
     app.use('', signRoutes)
     app.use('/users', [authMiddleware], profileRoutes)
+    app.use(errMiddleware)
 
     app.listen(3000)
 

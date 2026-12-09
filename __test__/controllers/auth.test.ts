@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { BadRequestError, ConflictError, NotFoundError, ValidationError } from "../../src/middlewares/errors.js";
 import { AuthController } from "../../src/controllers/authenticate.controller.js";
 import type { TokenPayload } from "../../src/middlewares/authenticate.js";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import jwt from 'jsonwebtoken'
 
 const repositoryMock = {
@@ -33,8 +34,7 @@ describe('authenticate controller', () => {
 
     describe('signup', () => {
         it('Doit etre refuser si no email, no password', async () => {
-            await controller.signup(req, res)
-            expect(res.sendStatus).toHaveBeenCalledWith(400)
+            await expect(controller.signup(req, res)).rejects.toBeInstanceOf(BadRequestError)
             expect(repositoryMock.save).not.toHaveBeenCalled()
         })
 
@@ -43,9 +43,7 @@ describe('authenticate controller', () => {
                 email: 'invalid-email',
                 password: 'password'
             }
-            await controller.signup(req, res)
-
-            expect(res.sendStatus).toHaveBeenCalledWith(400)
+            await expect(controller.signup(req, res)).rejects.toBeInstanceOf(ValidationError)
             expect(repositoryMock.save).not.toHaveBeenCalled()
         })
 
@@ -78,18 +76,15 @@ describe('authenticate controller', () => {
                 email: 'p.castrec@aol.com'
             })
 
-            await controller.signup(req, res)
-
+            await expect(controller.signup(req, res)).rejects.toBeInstanceOf(ConflictError)
             expect(repositoryMock.findOne).toHaveBeenCalledOnce()
             expect(repositoryMock.save).not.toHaveBeenCalled()
-            expect(res.sendStatus).toHaveBeenCalledWith(409)
         })
     })
 
     describe('signin', () => {
         it('Doit refuser si no email, no password', async () => {
-            await controller.signin(req, res)
-            expect(res.sendStatus).toHaveBeenCalledWith(400)
+            await expect(controller.signin(req, res)).rejects.toBeInstanceOf(BadRequestError)
             expect(repositoryMock.findOne).not.toHaveBeenCalled()
         })
         it('Doit refuser un email invalide', async () => {
@@ -97,9 +92,7 @@ describe('authenticate controller', () => {
                 email: 'invalid-email',
                 password: 'password'
             }
-            await controller.signin(req, res)
-
-            expect(res.sendStatus).toHaveBeenCalledWith(400)
+            await expect(controller.signin(req, res)).rejects.toBeInstanceOf(ValidationError)
             expect(repositoryMock.save).not.toHaveBeenCalled()
         })
         it('Doit refuser un utilisateur non existant', async () => {
@@ -109,10 +102,8 @@ describe('authenticate controller', () => {
             }
             repositoryMock.findOne.mockResolvedValue(null)
 
-            await controller.signin(req, res)
-
+            await expect(controller.signin(req, res)).rejects.toBeInstanceOf(NotFoundError)
             expect(repositoryMock.findOne).toHaveBeenCalledOnce()
-            expect(res.sendStatus).toHaveBeenCalledWith(404)
         })
         it('Doit accepter un utilisateur valide', async () => {
             req.body = {

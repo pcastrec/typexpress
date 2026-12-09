@@ -12,7 +12,7 @@ export class Account {
     @IsEmail()
     email?: string
 
-    @Column('text')
+    @Column('text', { select: false })
     password?: string
 
     @OneToOne(() => Profile, p => p.account, { onDelete: 'CASCADE' })
