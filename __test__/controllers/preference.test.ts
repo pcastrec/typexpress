@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { PrefController } from "../../src/controllers/preference.controller.js";
+import { PreferenceController } from "../../src/controllers/preference.controller.js";
+import { BadRequestError, NotFoundError } from "../../src/middlewares/errors.js";
 
 const { preferenceMock, profileMock } = vi.hoisted(() => ({
     preferenceMock: {
@@ -22,11 +23,11 @@ vi.mock('../../src/data-source.ts', () => ({
 }))
 
 describe('Preference Controller', () => {
-    let req: any, res: any, controller: PrefController
+    let req: any, res: any, controller: PreferenceController
 
     beforeEach(() => {
         vi.clearAllMocks()
-        controller = new PrefController()
+        controller = new PreferenceController()
         req = {
             body: {},
             params: {},
@@ -41,8 +42,7 @@ describe('Preference Controller', () => {
 
     describe('create', () => {
         it('Doit refuser un champ manquant', async () => {
-            await controller.create(req, res)
-            expect(res.sendStatus).toHaveBeenCalledWith(400)
+            await expect(controller.create(req, res)).rejects.toBeInstanceOf(BadRequestError)
             expect(profileMock.findOne).not.toHaveBeenCalled()
         })
         it('Doit refuser des preferences deja existante', async () => {
@@ -54,20 +54,16 @@ describe('Preference Controller', () => {
                 preference: { id: 10 }
             })
 
-            await controller.create(req, res)
-
-            expect(res.sendStatus).toHaveBeenCalledWith(400)
+            await expect(controller.create(req, res)).rejects.toBeInstanceOf(BadRequestError)
             expect(preferenceMock.save).not.toHaveBeenCalled()
         })
         it('Doit refuser un profile non existant', async () => {
             req.body = {
                 minAge: 20, maxAge: 40, distance: 60
             }
-            profileMock.findOne.mockResolvedValue(null)
+            profileMock.findOne.mockResolvedValue(null) 
 
-            await controller.create(req, res)
-
-            expect(res.sendStatus).toHaveBeenCalledWith(404)
+            await expect(controller.create(req, res)).rejects.toBeInstanceOf(NotFoundError)
             expect(preferenceMock.save).not.toHaveBeenCalled()
         })
         it('Doit accepter de nouvelle preference', async () => {
@@ -94,9 +90,8 @@ describe('Preference Controller', () => {
     })
 
     describe('update', () => {
-        it('Doit refuser un champ manquant', async () => {
-            await controller.update(req, res)
-            expect(res.sendStatus).toHaveBeenCalledWith(400)
+        it('Doit refuser un champ manquant', async () => { 
+            await expect(controller.update(req, res)).rejects.toBeInstanceOf(BadRequestError)
             expect(profileMock.findOne).not.toHaveBeenCalled()
         })
         it('Doit refuser un profile non existant', async () => {
@@ -105,9 +100,7 @@ describe('Preference Controller', () => {
             }
             profileMock.findOne.mockResolvedValue(null)
 
-            await controller.update(req, res)
-
-            expect(res.sendStatus).toHaveBeenCalledWith(404)
+            await expect(controller.update(req, res)).rejects.toBeInstanceOf(NotFoundError)
             expect(preferenceMock.save).not.toHaveBeenCalled()
         })
         it('Doit accepter la mise a jours', async () => {
