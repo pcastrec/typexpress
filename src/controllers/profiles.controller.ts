@@ -4,7 +4,6 @@ import { Profile } from "../entities/Profile.js";
 import { Account } from "../entities/Account.js";
 import { In, Not } from "typeorm";
 import { Relation, STATUS } from "../entities/Relation.js";
-import { match } from "assert";
 
 export class ProfileController {
 

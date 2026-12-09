@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AuthController } from "../../src/controllers/auth.controller.js";
+import { AuthController } from "../../src/controllers/authenticate.controller.js";
 import type { TokenPayload } from "../../src/middlewares/authenticate.js";
 import jwt from 'jsonwebtoken'
 
