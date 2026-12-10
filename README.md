@@ -129,3 +129,72 @@ export class Data1796735993660 implements MigrationInterface {
   * Contient les données soumises dans le corps de la requête (généralement via POST, PATCH ou PUT).
   * Par défaut, cette propriété est undefined;
   * Il est obligatoire d'utiliser un middleware de parseur comme express.json() ou express.urlencoded() pour la remplir.
+
+## Gestions des tests
+
+### Unitaires
+
+1. Installation de `vitest` et `vitest/coverage`.
+```bash
+npm i -D vitest @vitest/coverage-v8
+```
+2. Creation du dossier [`tests`](__test__) à la racine.
+3. Creation d'un fichier avec `Mocks` pour simuler un appel a la base de donnée.
+```ts
+// On simule le repository de notre ORM
+const repositoryMock = {
+    save: vi.fn(),
+    findOne: vi.fn()
+}
+
+vi.mock('../../src/data-source.ts', () => ({
+    AppDataSource: {
+        getRepository: () => repositoryMock
+    }
+}))
+```
+4. Ecrire les tests, exemple [`test/auth.test.ts](__test__/controllers/auth.test.ts).
+
+### Integrations
+
+1. Ajouter `supertest` avec la commande: `npm i -D supertest @types/supertest`.
+2. Creation [`vitest.config.ts`](vitest.config.ts)
+```ts
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+    test: {
+        environment: 'node',
+        include: ['__test__/**/*.test.ts'],
+        // Executer avant le pool de test
+        globalSetup: ['__test__/global.ts'],
+        // Executer pour chaque fichier test
+        setupFiles: ['__test__/setup.ts']
+    }
+})
+```
+3. Le fichier global [`global`](__test__/setupGlobal.ts), utiliser pour creer la base de donnée <test>.
+- ⚠️ `npm run test:watch` l'execute qu'une seule fois.
+4. Le fichier [`setup`](__test__/setup.ts) pour initialiser la connection et la detruire.
+5. Notre test [`authentication`](__test__/integrations/authentication.test.ts):
+```ts
+import request from "supertest";
+// Bien penser a séparer l'application de l'index
+import { app } from "../../src/app.js";
+
+describe('Authentication', () => {
+    describe('POST /register', () => {
+        it('Doit retourner le status 201', async () => {
+            const response = await request(app)
+            // Methode HTTP avec le endpoint
+            .post('/register')
+            // Le body
+            .send({
+                email: `${randomUUID()}@test.com`,
+                password: 'password'
+            })
+            expect(response.status).toBe(201)
+        })
+    })
+})
+```

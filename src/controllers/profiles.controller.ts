@@ -52,7 +52,7 @@ export class ProfileController {
     }
 
     create = async (req: Request, res: Response) => {
-        const { firstname, lastname, birthdate } = req.body
+        const { firstname, lastname, birthdate } = req.body ?? {}
         if (!firstname || !lastname || !birthdate) return res.sendStatus(400)
 
         const account = await this.accounts.findOne({ where: { id: req.user!.id } })
@@ -71,7 +71,7 @@ export class ProfileController {
     swipe = async (req: Request, res: Response) => {
         const other = Number(req.params.id)
         const { id: me } = req.user!
-        const { status } = req.body
+        const { status } = req.body ?? {}
         if (!status || (status != STATUS.LIKE && status != STATUS.DISLIKE)) return res.sendStatus(400)
         if (!Number.isInteger(other)) return res.sendStatus(400)
         // CODE POUR GERER LE CHANGEMENT DE STATUS DANS LE RELATION
